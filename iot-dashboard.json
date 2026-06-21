@@ -1,0 +1,2218 @@
+{
+  "dashboard": {
+    "title": "IIoT Machine Fleet Monitor",
+    "uid": "iot-fleet-monitor",
+    "timezone": "browser",
+    "editable": true,
+    "tags": [
+      "iot",
+      "machines",
+      "industrial",
+      "fleet"
+    ],
+    "time": {
+      "from": "now-30m",
+      "to": "now"
+    },
+    "refresh": "10s",
+    "panels": [
+      {
+        "id": 1,
+        "type": "stat",
+        "title": "Total Machines",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 2,
+          "x": 0,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "color": {
+              "mode": "fixed",
+              "fixedColor": "blue"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "blue",
+                  "value": 0
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"power_kw\")\n  |> group(columns: [\"machine_id\"])\n  |> last()\n  |> group()\n  |> count()",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 2,
+        "type": "stat",
+        "title": "Running",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 2,
+          "x": 2,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"power_kw\")\n  |> group(columns: [\"machine_id\"])\n  |> last()\n  |> group()\n  |> reduce(\n      identity: {count: 0},\n      fn: (r, accumulator) => ({count: if r.status =~ /running|startup/ then accumulator.count + 1 else accumulator.count})\n    )\n  |> map(fn: (r) => ({ _value: r.count, _time: r._time }))",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 3,
+        "type": "stat",
+        "title": "Idle",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 2,
+          "x": 4,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "orange",
+                  "value": 0
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"power_kw\")\n  |> group(columns: [\"machine_id\"])\n  |> last()\n  |> group()\n  |> reduce(\n      identity: {count: 0},\n      fn: (r, accumulator) => ({count: if r.status =~ /idle|standby|cooldown/ then accumulator.count + 1 else accumulator.count})\n    )\n  |> map(fn: (r) => ({ _value: r.count, _time: r._time }))",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 4,
+        "type": "stat",
+        "title": "Alarm \u26a0",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 2,
+          "x": 6,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": 0
+                },
+                {
+                  "color": "red",
+                  "value": 1
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"power_kw\")\n  |> group(columns: [\"machine_id\"])\n  |> last()\n  |> group()\n  |> reduce(\n      identity: {count: 0},\n      fn: (r, accumulator) => ({count: if r.status == \"alarm\" then accumulator.count + 1 else accumulator.count})\n    )\n  |> map(fn: (r) => ({ _value: r.count, _time: r._time }))",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 5,
+        "type": "stat",
+        "title": "Avg Temp",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 3,
+          "x": 8,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "celsius",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 60
+                },
+                {
+                  "color": "red",
+                  "value": 90
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -1m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"temperature\")\n  |> filter(fn: (r) => r.machine_id =~ /$machine/)\n  |> group(columns: [\"machine_id\"])\n  |> last()\n  |> group()\n  |> mean()",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 6,
+        "type": "stat",
+        "title": "Total Power",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 3,
+          "x": 11,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "kwatt",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 200
+                },
+                {
+                  "color": "red",
+                  "value": 400
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -1m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"power_kw\")\n  |> filter(fn: (r) => r.machine_id =~ /$machine/)\n  |> group(columns: [\"machine_id\"])\n  |> last()\n  |> group()\n  |> sum()",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 7,
+        "type": "text",
+        "title": "",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 14,
+          "y": 0
+        },
+        "content": "### Machine Fleet Monitor\n**Interactive filters** at the top \u2192 use **Machines** and **Status** dropdowns to filter all panels.\n\n**Color guide**: \ud83d\udfe2 Running/Startup | \ud83d\udfe0 Idle/Standby/Cooling | \ud83d\udd34 Alarm\n\nData refreshes every **10s**. Use the time picker to adjust the window.\n",
+        "mode": "markdown",
+        "options": {
+          "mode": "markdown"
+        }
+      },
+      {
+        "id": 8,
+        "type": "state-timeline",
+        "title": "Machine Status Timeline",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 20,
+          "x": 0,
+          "y": 4
+        },
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "super-light-green",
+                  "value": 1
+                },
+                {
+                  "color": "orange",
+                  "value": 2
+                },
+                {
+                  "color": "yellow",
+                  "value": 3
+                },
+                {
+                  "color": "red",
+                  "value": 4
+                }
+              ]
+            },
+            "custom": {
+              "fillOpacity": 80,
+              "lineWidth": 0
+            },
+            "mappings": [
+              {
+                "type": "value",
+                "options": {
+                  "1": {
+                    "text": "Running"
+                  },
+                  "2": {
+                    "text": "Startup"
+                  },
+                  "3": {
+                    "text": "Idle/Standby"
+                  },
+                  "4": {
+                    "text": "Cooling"
+                  },
+                  "5": {
+                    "text": "ALARM"
+                  },
+                  "0": {
+                    "text": "Unknown"
+                  }
+                }
+              }
+            ],
+            "displayName": "Status",
+            "unit": "none"
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "status",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"temperature\")\n  |> filter(fn: (r) => r.machine_id =~ /$machine/)\n  |> map(fn: (r) => ({ r with _value: if r.status == \"running\" then 1.0 else if r.status == \"startup\" then 2.0 else if r.status == \"idle\" then 3.0 else if r.status == \"standby\" then 3.0 else if r.status == \"cooldown\" then 4.0 else if r.status == \"alarm\" then 5.0 else 0.0 }))\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"machine_id\"], valueColumn: \"_value\")\n  |> fill(usePrevious: true)",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        }
+      },
+      {
+        "id": 9,
+        "type": "stat",
+        "title": "CNC Mill #1 - Temp",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 0,
+          "y": 11
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "celsius",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 60
+                },
+                {
+                  "color": "red",
+                  "value": 80
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"cnc-mill-01\" and r._field == \"temperature\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 10,
+        "type": "stat",
+        "title": "CNC Mill #2 - Temp",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 4,
+          "y": 11
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "celsius",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 60
+                },
+                {
+                  "color": "red",
+                  "value": 80
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"cnc-mill-02\" and r._field == \"temperature\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 11,
+        "type": "stat",
+        "title": "Compressor #1 - Temp",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 8,
+          "y": 11
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "celsius",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 60
+                },
+                {
+                  "color": "red",
+                  "value": 80
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"compressor-01\" and r._field == \"temperature\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 12,
+        "type": "stat",
+        "title": "Injection Molder #1 - Temp",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 12,
+          "y": 11
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "celsius",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 60
+                },
+                {
+                  "color": "red",
+                  "value": 80
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"injection-molder-01\" and r._field == \"temperature\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 13,
+        "type": "stat",
+        "title": "Pump Station #1 - Temp",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 16,
+          "y": 11
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "celsius",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 60
+                },
+                {
+                  "color": "red",
+                  "value": 80
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"pump-station-01\" and r._field == \"temperature\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 14,
+        "type": "stat",
+        "title": "CNC Mill #1 - Vib",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 0,
+          "y": 14
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mms",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 3
+                },
+                {
+                  "color": "red",
+                  "value": 6
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"cnc-mill-01\" and r._field == \"vibration\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 15,
+        "type": "stat",
+        "title": "CNC Mill #2 - Vib",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 4,
+          "y": 14
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mms",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 3
+                },
+                {
+                  "color": "red",
+                  "value": 6
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"cnc-mill-02\" and r._field == \"vibration\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 16,
+        "type": "stat",
+        "title": "Compressor #1 - Vib",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 8,
+          "y": 14
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mms",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 3
+                },
+                {
+                  "color": "red",
+                  "value": 6
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"compressor-01\" and r._field == \"vibration\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 17,
+        "type": "stat",
+        "title": "Injection Molder #1 - Vib",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 12,
+          "y": 14
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mms",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 3
+                },
+                {
+                  "color": "red",
+                  "value": 6
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"injection-molder-01\" and r._field == \"vibration\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 18,
+        "type": "stat",
+        "title": "Pump Station #1 - Vib",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 16,
+          "y": 14
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mms",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 3
+                },
+                {
+                  "color": "red",
+                  "value": 6
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"pump-station-01\" and r._field == \"vibration\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 19,
+        "type": "stat",
+        "title": "CNC Mill #1 - RPM",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 0,
+          "y": 17
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "rpm",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 8000
+                },
+                {
+                  "color": "red",
+                  "value": 10000
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"cnc-mill-01\" and r._field == \"rpm\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 20,
+        "type": "stat",
+        "title": "CNC Mill #2 - RPM",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 4,
+          "y": 17
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "rpm",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 8000
+                },
+                {
+                  "color": "red",
+                  "value": 10000
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"cnc-mill-02\" and r._field == \"rpm\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 21,
+        "type": "stat",
+        "title": "Compressor #1 - RPM",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 8,
+          "y": 17
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "rpm",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 8000
+                },
+                {
+                  "color": "red",
+                  "value": 10000
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"compressor-01\" and r._field == \"rpm\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 22,
+        "type": "stat",
+        "title": "Injection Molder #1 - RPM",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 12,
+          "y": 17
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "rpm",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 8000
+                },
+                {
+                  "color": "red",
+                  "value": 10000
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"injection-molder-01\" and r._field == \"rpm\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 23,
+        "type": "stat",
+        "title": "Pump Station #1 - RPM",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 16,
+          "y": 17
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "rpm",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 8000
+                },
+                {
+                  "color": "red",
+                  "value": 10000
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"pump-station-01\" and r._field == \"rpm\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 24,
+        "type": "stat",
+        "title": "CNC Mill #1 - Power",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 0,
+          "y": 20
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "kw",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 30
+                },
+                {
+                  "color": "red",
+                  "value": 50
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"cnc-mill-01\" and r._field == \"power_kw\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 25,
+        "type": "stat",
+        "title": "CNC Mill #2 - Power",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 4,
+          "y": 20
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "kw",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 30
+                },
+                {
+                  "color": "red",
+                  "value": 50
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"cnc-mill-02\" and r._field == \"power_kw\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 26,
+        "type": "stat",
+        "title": "Compressor #1 - Power",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 8,
+          "y": 20
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "kw",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 30
+                },
+                {
+                  "color": "red",
+                  "value": 50
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"compressor-01\" and r._field == \"power_kw\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 27,
+        "type": "stat",
+        "title": "Injection Molder #1 - Power",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 12,
+          "y": 20
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "kw",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 30
+                },
+                {
+                  "color": "red",
+                  "value": 50
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"injection-molder-01\" and r._field == \"power_kw\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 28,
+        "type": "stat",
+        "title": "Pump Station #1 - Power",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 16,
+          "y": 20
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "kw",
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 30
+                },
+                {
+                  "color": "red",
+                  "value": 50
+                }
+              ]
+            },
+            "mappings": []
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"machine\")\n  |> filter(fn: (r) => r.machine_id == \"pump-station-01\" and r._field == \"power_kw\")\n  |> last()\n  |> keep(columns: [\"_value\", \"_field\"])"
+          }
+        ],
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "fields": ""
+          },
+          "textMode": "auto"
+        }
+      },
+      {
+        "id": 29,
+        "type": "timeseries",
+        "title": "Temperature (\u00baC)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 20,
+          "x": 0,
+          "y": 23
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "celsius",
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 15,
+              "showPoints": "never",
+              "spanNulls": false
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 60
+                },
+                {
+                  "color": "red",
+                  "value": 90
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "temp",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"temperature\")\n  |> filter(fn: (r) => r.machine_id =~ /$machine/)\n  |> filter(fn: (r) => r.status =~ /$status/)\n  |> aggregateWindow(every: 30s, fn: mean, createEmpty: false)\n  |> yield(name: \"temp\")",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        }
+      },
+      {
+        "id": 30,
+        "type": "timeseries",
+        "title": "Vibration (mm/s)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 10,
+          "x": 0,
+          "y": 30
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "velocitymm-s",
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 15,
+              "showPoints": "never"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 3
+                },
+                {
+                  "color": "red",
+                  "value": 6
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "vibe",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"vibration\")\n  |> filter(fn: (r) => r.machine_id =~ /$machine/)\n  |> filter(fn: (r) => r.status =~ /$status/)\n  |> aggregateWindow(every: 30s, fn: mean, createEmpty: false)\n  |> yield(name: \"vibe\")",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        }
+      },
+      {
+        "id": 31,
+        "type": "timeseries",
+        "title": "RPM",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 10,
+          "x": 10,
+          "y": 30
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 15,
+              "showPoints": "never"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "rpm",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"rpm\")\n  |> filter(fn: (r) => r.machine_id =~ /$machine/)\n  |> filter(fn: (r) => r.status =~ /$status/)\n  |> aggregateWindow(every: 30s, fn: mean, createEmpty: false)\n  |> yield(name: \"rpm\")",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        }
+      },
+      {
+        "id": 32,
+        "type": "timeseries",
+        "title": "Power Consumption (kW)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 10,
+          "x": 0,
+          "y": 37
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "kwatt",
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 15,
+              "showPoints": "never"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "power",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"power_kw\")\n  |> filter(fn: (r) => r.machine_id =~ /$machine/)\n  |> filter(fn: (r) => r.status =~ /$status/)\n  |> aggregateWindow(every: 30s, fn: mean, createEmpty: false)\n  |> yield(name: \"power\")",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        }
+      },
+      {
+        "id": 33,
+        "type": "timeseries",
+        "title": "Pressure (bar)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 10,
+          "x": 10,
+          "y": 37
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "pressurebar",
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 15,
+              "showPoints": "never"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "pressure",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"pressure\")\n  |> filter(fn: (r) => r.machine_id =~ /$machine/)\n  |> filter(fn: (r) => r.status =~ /$status/)\n  |> aggregateWindow(every: 30s, fn: mean, createEmpty: false)\n  |> yield(name: \"pressure\")",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        }
+      },
+      {
+        "id": 34,
+        "type": "timeseries",
+        "title": "Load (%)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 10,
+          "x": 0,
+          "y": 44
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 15,
+              "showPoints": "never"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 80
+                },
+                {
+                  "color": "red",
+                  "value": 95
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "load",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"load_percent\")\n  |> filter(fn: (r) => r.machine_id =~ /$machine/)\n  |> filter(fn: (r) => r.status =~ /$status/)\n  |> aggregateWindow(every: 30s, fn: mean, createEmpty: false)\n  |> yield(name: \"load\")",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        }
+      },
+      {
+        "id": 35,
+        "type": "timeseries",
+        "title": "Energy (kWh)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 10,
+          "x": 10,
+          "y": 44
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "kwh",
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 15,
+              "showPoints": "never"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "blue",
+                  "value": 0
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "energy",
+            "query": "from(bucket: \"sensor_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"machine\" and r._field == \"energy_kwh\")\n  |> filter(fn: (r) => r.machine_id =~ /$machine/)\n  |> filter(fn: (r) => r.status =~ /$status/)\n  |> aggregateWindow(every: 30s, fn: mean, createEmpty: false)\n  |> yield(name: \"energy\")",
+            "rawQuery": true
+          }
+        ],
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "showLegend": true,
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        }
+      }
+    ],
+    "templating": {
+      "list": [
+        {
+          "name": "machine",
+          "type": "custom",
+          "label": "Machines",
+          "query": "cnc-mill-01, cnc-mill-02, compressor-01, injection-molder-01, pump-station-01",
+          "allValue": ".*",
+          "current": {
+            "text": "All",
+            "value": "$__all"
+          },
+          "includeAll": true,
+          "multi": true,
+          "sort": 1
+        },
+        {
+          "name": "status",
+          "type": "custom",
+          "label": "Status",
+          "query": "running, standby, startup, cooldown, alarm",
+          "allValue": ".*",
+          "current": {
+            "text": "All",
+            "value": "$__all"
+          },
+          "includeAll": true,
+          "multi": true,
+          "sort": 1
+        }
+      ]
+    },
+    "annotations": {
+      "list": [
+        {
+          "name": "Alarm Events",
+          "type": "dashboard",
+          "builtIn": 1,
+          "hide": true,
+          "enable": true
+        }
+      ]
+    }
+  },
+  "overwrite": true,
+  "message": "Interactive fleet monitoring dashboard \u2014 template variables, fleet overview, per-machine panels, alarm timeline"
+}

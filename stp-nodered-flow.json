@@ -1,0 +1,78 @@
+[
+  {
+    "id": "stp-tab",
+    "type": "tab",
+    "label": "STP Pipeline",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "stp-mqtt-in",
+    "type": "mqtt in",
+    "z": "stp-tab",
+    "name": "STP Telemetry",
+    "topic": "stp/+/telemetry",
+    "qos": "2",
+    "datatype": "auto",
+    "broker": "local-mqtt",
+    "x": 150,
+    "y": 120,
+    "wires": [
+      [
+        "stp-parse"
+      ]
+    ]
+  },
+  {
+    "id": "stp-parse",
+    "type": "function",
+    "z": "stp-tab",
+    "name": "STP to Line Protocol",
+    "func": "\nvar payload = msg.payload;\nvar topic = msg.topic || '';\n\nif (typeof payload === 'string') {\n    try { payload = JSON.parse(payload); } \n    catch(e) { node.warn('JSON parse error: ' + e); return null; }\n}\nif (typeof payload !== 'object') return null;\n\nvar plant_id = payload.plant_id || 'unknown';\nvar status = payload.status || 'unknown';\nvar ts = payload.timestamp ? Math.floor(payload.timestamp) : Math.floor(Date.now() / 1000);\n\nvar fields = {\n    'effluent_ph': payload.effluent_ph,\n    'effluent_bod': payload.effluent_bod,\n    'effluent_cod': payload.effluent_cod,\n    'effluent_tss': payload.effluent_tss,\n    'effluent_do': payload.effluent_do,\n    'effluent_turbidity_ntu': payload.effluent_turbidity_ntu,\n    'effluent_nh3n': payload.effluent_nh3n,\n    'effluent_po4p': payload.effluent_po4p,\n    'inlet_ph': payload.inlet_ph,\n    'inlet_bod': payload.inlet_bod,\n    'inlet_cod': payload.inlet_cod,\n    'inlet_tss': payload.inlet_tss,\n    'inlet_do': payload.inlet_do,\n    'aeration_do': payload.aeration_do,\n    'aeration_temp': payload.aeration_temp,\n    'aeration_ph': payload.aeration_ph,\n    'aeration_orp_mv': payload.aeration_orp_mv,\n    'secondary_ph': payload.secondary_ph,\n    'secondary_tss': payload.secondary_tss,\n    'secondary_do': payload.secondary_do,\n    'efficiency_pct': payload.efficiency_pct,\n    'compliance_score': payload.compliance_score,\n    'flow_mld': payload.flow_mld,\n    'energy_kwh': payload.energy_kwh,\n    'mlss_mgl': payload.mlss_mgl,\n    'svi': payload.svi,\n};\n\nvar lines = [];\nfor (var key in fields) {\n    var val = parseFloat(fields[key]);\n    if (!isNaN(val) && val !== null && val !== undefined) {\n        lines.push('stp,plant_id=' + plant_id + ',status=' + status + ' ' + key + '=' + val + ' ' + (ts * 1000000000));\n    }\n}\n\nif (lines.length > 0) {\n    msg.payload = lines.join('\\n');\n    msg.url = 'http://localhost:8086/api/v2/write?org=iot&bucket=sensor_data&precision=s';\n    msg.method = 'POST';\n    msg.headers = {\n        'Content-Type': 'text/plain; charset=utf-8',\n        'Authorization': 'Token pHJv6u3Rz_vvgLI4rtFx8jK9vqy7kY4VeUzKjhHu3bUiF67-pv0DX_MGYwHg0alYg4Acnjpfz8UdH--_v2OTog=='\n    };\n    return msg;\n}\nreturn null;\n",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 450,
+    "y": 120,
+    "wires": [
+      [
+        "stp-http"
+      ]
+    ]
+  },
+  {
+    "id": "stp-http",
+    "type": "http request",
+    "z": "stp-tab",
+    "name": "InfluxDB STP Write",
+    "method": "use",
+    "ret": "txt",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "x": 650,
+    "y": 120,
+    "wires": [
+      [
+        "stp-debug"
+      ]
+    ]
+  },
+  {
+    "id": "stp-debug",
+    "type": "debug",
+    "z": "stp-tab",
+    "name": "STP Response",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "x": 850,
+    "y": 120,
+    "wires": []
+  }
+]

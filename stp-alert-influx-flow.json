@@ -1,0 +1,51 @@
+[
+  {
+    "id": "stp-alert-influx-fn",
+    "type": "function",
+    "z": "stp-alert-tab",
+    "name": "Log Alerts to InfluxDB",
+    "func": "\ntry {\n    var alertMsg = msg.payload;\n    if (typeof alertMsg === 'string') {\n        alertMsg = JSON.parse(alertMsg);\n    }\n    if (!alertMsg || !alertMsg.alerts || alertMsg.alerts.length === 0) return null;\n    \n    var plant = alertMsg.plant_id || 'unknown';\n    var timestamp = Date.now();\n    var lines = [];\n    \n    alertMsg.alerts.forEach(function(alert) {\n        var value = parseFloat(alert.value) || 0;\n        lines.push(\n            'stp_alert,plant_id=' + plant.replace(/,/g,'') +\n            ',severity=' + (alert.severity || 'unknown').replace(/,/g,'') +\n            ',parameter=' + (alert.param || 'unknown').replace(/,/g,'') +\n            ' value=' + value + ' ' + timestamp + '000000000'\n        );\n    });\n    \n    msg.url = 'http://localhost:8086/api/v2/write?org=iot&bucket=sensor_data&precision=s';\n    msg.method = 'POST';\n    msg.headers = {\n        'Authorization': 'Token pHJv6u3Rz_vvgLI4rtFx8jK9vqy7kY4VeUzKjhHu3bUiF67-pv0DX_MGYwHg0alYg4Acnjpfz8UdH--_v2OTog==',\n        'Content-Type': 'text/plain; charset=utf-8'\n    };\n    msg.payload = lines.join('\\n');\n    return msg;\n} catch(e) {\n    node.error('Alert to InfluxDB failed: ' + e.message);\n    return null;\n}\n",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 790,
+    "y": 120,
+    "wires": [
+      [
+        "stp-alert-http-req"
+      ]
+    ]
+  },
+  {
+    "id": "stp-alert-http-req",
+    "type": "http request",
+    "z": "stp-alert-tab",
+    "name": "Write to InfluxDB",
+    "method": "POST",
+    "ret": "txt",
+    "url": "http://localhost:8086/api/v2/write?org=iot&bucket=sensor_data&precision=s",
+    "tls": "",
+    "follow-redirects": true,
+    "x": 990,
+    "y": 120,
+    "wires": [
+      [
+        "stp-alert-log"
+      ]
+    ]
+  },
+  {
+    "id": "stp-alert-log",
+    "type": "debug",
+    "z": "stp-alert-tab",
+    "name": "Alert Written OK",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "statusCode",
+    "targetType": "msg",
+    "x": 1190,
+    "y": 120,
+    "wires": []
+  }
+]

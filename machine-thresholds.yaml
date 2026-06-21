@@ -1,0 +1,140 @@
+# Real-world industrial thresholds per machine
+# Sources: ISO 10816-3 (vibration), manufacturer specs, industry standards
+
+machines:
+  cnc-mill-01:
+    name: "CNC Mill #1"
+    thresholds:
+      temperature:
+        warn: 55.0
+        crit: 65.0
+        unit: "°C"
+        consequence: "Temperature rising above operating range. Spindle bearing grease degrades above 65°C, thermal growth causes tool offset drift. At >75°C thermal overload protection trips — unscheduled downtime 4-8 hrs."
+      vibration:
+        warn: 1.0
+        crit: 1.3
+        unit: "mm/s"
+        consequence: "Excessive vibration (ISO 10816-3 zone C/D). Indicates bearing wear, spindle imbalance, or loose tool holder. Continuing operation risks spindle cartridge damage — repair $4k-8k, downtime 2-3 days."
+      pressure:
+        mode: low
+        warn: 3.5
+        crit: 3.0
+        unit: "bar"
+        setpoint: 6.0
+        consequence: "Coolant pressure dropping. Below {crit}bar coolant flow is insufficient to remove cutting zone heat. Risk of thermal shock to carbide inserts, part scrap, and spindle damage from heat soak."
+      power:
+        warn: 27.0
+        crit: 29.0
+        unit: "kW"
+        setpoint: 30.0
+        consequence: "Power draw approaching max rating (30kW). Indicates aggressive cut parameters or dull tooling. Risk of VFD overcurrent trip and spindle drive damage — repair $3k-6k."
+
+  cnc-mill-02:
+    name: "CNC Mill #2"
+    thresholds:
+      temperature:
+        warn: 58.0
+        crit: 68.0
+        unit: "°C"
+        consequence: "Temperature exceeds operating range (42-58°C). Thermal expansion affects machining tolerance ±0.05mm. Above 78°C emergency stop activates — production loss 6-10 hrs."
+      vibration:
+        warn: 1.5
+        crit: 1.8
+        unit: "mm/s"
+        consequence: "High vibration (ISO 10816-3). Likely spindle bearing deterioration or axis drive wear. If unchecked, bearing cage failure causes spindle seizure — replacement $5k-10k, downtime 4-5 days."
+      pressure:
+        mode: low
+        warn: 3.0
+        crit: 2.5
+        unit: "bar"
+        setpoint: 5.5
+        consequence: "Coolant circuit pressure loss. Check for hose leaks, pump cavitation, or clogged filter. Below {crit}bar pump runs dry — replacement $1.5k, downtime 1 day."
+      power:
+        warn: 20.0
+        crit: 21.5
+        unit: "kW"
+        setpoint: 22.0
+        consequence: "Spindle motor near rated limit (22kW). Worn bearings increase friction or aggressive DOC. VFD fault likely within minutes at this load."
+
+  injection-molder-01:
+    name: "Injection Molder #1"
+    thresholds:
+      temperature:
+        warn: 230.0
+        crit: 245.0
+        unit: "°C"
+        consequence: "Barrel temperature exceeds process window (180-230°C). Polymer degradation begins — material burns, creates black specks in parts, clogs nozzle. Above 260°C heater bands fail and screw may gall — repair $7k-12k."
+      vibration:
+        warn: 2.5
+        crit: 2.8
+        unit: "mm/s"
+        consequence: "Elevated vibration from screw drive or clamp mechanism. Indicates worn check ring, thrust bearing, or tie bar misalignment. Parts will show flashing or short shots — repair $6k-15k."
+      pressure:
+        mode: high
+        warn: 140.0
+        crit: 148.0
+        unit: "bar"
+        setpoint: 150.0
+        consequence: "Injection pressure near hydraulic system max (150bar). Risk of blown hydraulic hose, manifold seal failure, or mold damage. Hose burst causes 20L oil spill and fire hazard."
+      power:
+        warn: 42.0
+        crit: 44.0
+        unit: "kW"
+        setpoint: 45.0
+        consequence: "Motor drive near rated capacity (45kW). High load indicates barrel heater runaway or screw drive mechanical binding. VFD thermal overload trip imminent."
+
+  compressor-01:
+    name: "Air Compressor #1"
+    thresholds:
+      temperature:
+        warn: 80.0
+        crit: 88.0
+        unit: "°C"
+        consequence: "Discharge air temperature high. Oil viscosity drops above 85°C — lubrication failure accelerates screw element wear. Above 95°C shutdown triggers. Oil carbonization forms above 85°C — overhaul $8k-14k."
+      vibration:
+        warn: 3.0
+        crit: 3.3
+        unit: "mm/s"
+        consequence: "Screw element vibration (ISO 10816-3 zone D). Indicates bearing wear, rotor contact, or coupling misalignment. Catastrophic rotor lock-up possible — replacement $15k-25k, downtime 1-2 weeks."
+      pressure:
+        mode: both
+        warn_low: 5.5
+        crit_low: 4.5
+        warn_high: 7.5
+        crit_high: 7.8
+        unit: "bar"
+        setpoint: 8.0
+        consequence: "Discharge pressure outside safe envelope (5.5-7.5bar). Low: demand exceeds capacity, downstream starved. High: relief valve lifting, wasted energy 15-25%."
+      power:
+        warn: 35.0
+        crit: 36.5
+        unit: "kW"
+        setpoint: 37.0
+        consequence: "Motor load exceeding normal band. Indicates high discharge pressure, clogged oil separator, or inlet valve fault. Thermal overload will trip — restart delay 15min cooldown."
+
+  pump-station-01:
+    name: "Coolant Pump Station"
+    thresholds:
+      temperature:
+        warn: 42.0
+        crit: 48.0
+        unit: "°C"
+        consequence: "Pump motor temperature elevated. Winding insulation life halves every 10°C above rated. Above 55°C thermal overload trips. Motor burn-out — rewinding $2k-4k, replacement $4k-7k, downtime 3-5 days."
+      vibration:
+        warn: 2.0
+        crit: 2.3
+        unit: "mm/s"
+        consequence: "Pump vibration increasing. Indicates cavitation, impeller imbalance, or bearing wear. Cavitation erodes impeller vanes — reduced flow, eventual impeller replacement $1.5k-3k."
+      pressure:
+        mode: low
+        warn: 1.5
+        crit: 0.8
+        unit: "bar"
+        setpoint: 4.5
+        consequence: "Pump discharge pressure low (normally 4.5bar). At {crit}bar flow drops below minimum for heat exchange — machines risk thermal runaway. Check suction strainer, air ingestion, or worn impeller."
+      power:
+        warn: 13.5
+        crit: 14.5
+        unit: "kW"
+        setpoint: 15.0
+        consequence: "Motor near rated power (15kW). Could indicate pump running against closed valve, fluid viscosity increase, or worn bearings. Extended operation risks motor burn-out."

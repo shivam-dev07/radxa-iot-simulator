@@ -1,0 +1,2392 @@
+{
+  "dashboard": {
+    "__inputs": [],
+    "__requires": [
+      {
+        "type": "grafana",
+        "id": "grafana",
+        "name": "Grafana",
+        "version": "10.0.0"
+      }
+    ],
+    "annotations": {
+      "list": [
+        {
+          "name": "STP Alerts",
+          "type": "query",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "afn8b91axntvkf"
+          },
+          "query": "from(bucket:\"sensor_data\")|>range(start:$timeRange.from,stop:$timeRange.to)|>filter(fn:(r)=>r._measurement==\"stp_alert\")|>filter(fn:(r)=>r._field==\"value\")|>group(columns:[\"plant_id\",\"severity\",\"parameter\"])",
+          "iconColor": "red",
+          "enable": true,
+          "showIn": 0,
+          "showLine": false
+        }
+      ]
+    },
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 1,
+    "links": [],
+    "panels": [
+      {
+        "id": 1,
+        "type": "stat",
+        "title": "Plants",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 2,
+          "x": 0,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "blue",
+                  "value": null
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"flow_mld\")|>group(columns:[\"plant_id\"])|>last()|>group()|>count()|>map(fn:(r)=>({r with _value:float(v:r._value)}))",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "type": "stat",
+        "title": "Active",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 2,
+          "x": 2,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"efficiency_pct\")|>group(columns:[\"plant_id\"])|>last()|>filter(fn:(r)=>r.status==\"operational\")|>group()|>count()|>map(fn:(r)=>({r with _value:float(v:r._value)}))",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "type": "stat",
+        "title": "Alarms",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 2,
+          "x": 4,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"efficiency_pct\")|>group(columns:[\"plant_id\"])|>last()|>filter(fn:(r)=>r.status==\"alarm\")|>group()|>count()|>map(fn:(r)=>({r with _value:float(v:r._value)}))",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "type": "stat",
+        "title": "Total Flow",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 3,
+          "x": 6,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 1,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "blue",
+                  "value": null
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "sparkline",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"flow_mld\")|>group(columns:[\"plant_id\"])|>last()|>group()|>sum()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "type": "stat",
+        "title": "Efficiency",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 3,
+          "x": 9,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 1,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "#fb8c00",
+                  "value": 60
+                },
+                {
+                  "color": "green",
+                  "value": 80
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "sparkline",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"efficiency_pct\")|>group(columns:[\"plant_id\"])|>last()|>group()|>mean()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "type": "stat",
+        "title": "Compliance",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 3,
+          "x": 12,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 1,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "#fb8c00",
+                  "value": 70
+                },
+                {
+                  "color": "green",
+                  "value": 85
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "sparkline",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"compliance_score\")|>group(columns:[\"plant_id\"])|>last()|>group()|>mean()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "type": "stat",
+        "title": "Energy",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 3,
+          "x": 15,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "purple",
+                  "value": null
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "sparkline",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"energy_kwh\")|>group(columns:[\"plant_id\"])|>last()|>group()|>sum()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "type": "stat",
+        "title": "",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 3,
+          "w": 4,
+          "x": 18,
+          "y": 0
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-green",
+                  "value": null
+                }
+              ]
+            },
+            "mappings": [
+              {
+                "type": 1,
+                "options": {
+                  "5": {
+                    "text": "All 5 Operational \u2713"
+                  }
+                }
+              }
+            ],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"flow_mld\")|>group(columns:[\"plant_id\"])|>last()|>group()|>count()|>map(fn:(r)=>({r with _value:float(v:r._value)}))",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "type": "text",
+        "title": "",
+        "gridPos": {
+          "h": 2,
+          "w": 24,
+          "x": 0,
+          "y": 3
+        },
+        "mode": "html",
+        "content": "<div style=\"border-left:4px solid #4fc3f7;padding-left:12px;margin:8px 0 4px;\"><h3 style=\"color:#e0e0e0;margin:0;font-weight:500;\">Effluent Compliance \u2014 Key Discharge Parameters</h3></div>",
+        "transparent": true
+      },
+      {
+        "id": 10,
+        "type": "stat",
+        "title": "Effluent BOD",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 0,
+          "y": 5
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mg/L",
+            "decimals": 1,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "#fb8c00",
+                  "value": 20
+                },
+                {
+                  "color": "red",
+                  "value": 30
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "sparkline",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-30m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"effluent_bod\")|>group(columns:[\"plant_id\"])|>last()|>group()|>mean()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "type": "stat",
+        "title": "Effluent COD",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 6,
+          "y": 5
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mg/L",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "#fb8c00",
+                  "value": 150
+                },
+                {
+                  "color": "red",
+                  "value": 250
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "sparkline",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-30m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"effluent_cod\")|>group(columns:[\"plant_id\"])|>last()|>group()|>mean()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "type": "stat",
+        "title": "Effluent TSS",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 12,
+          "y": 5
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mg/L",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 0
+                },
+                {
+                  "color": "#fb8c00",
+                  "value": 30
+                },
+                {
+                  "color": "red",
+                  "value": 50
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "sparkline",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-30m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"effluent_tss\")|>group(columns:[\"plant_id\"])|>last()|>group()|>mean()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "type": "stat",
+        "title": "Efficient pH",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 18,
+          "y": 5
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 1,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "red",
+                  "value": 0
+                },
+                {
+                  "color": "red",
+                  "value": 5.5
+                },
+                {
+                  "color": "green",
+                  "value": 6.5
+                },
+                {
+                  "color": "green",
+                  "value": 8.0
+                },
+                {
+                  "color": "red",
+                  "value": 9.5
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "sparkline",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-30m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"effluent_ph\")|>group(columns:[\"plant_id\"])|>last()|>group()|>mean()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "type": "text",
+        "title": "",
+        "gridPos": {
+          "h": 2,
+          "w": 24,
+          "x": 0,
+          "y": 9
+        },
+        "mode": "html",
+        "content": "<div style=\"border-left:4px solid #4fc3f7;padding-left:12px;margin:8px 0 4px;\"><h3 style=\"color:#e0e0e0;margin:0;font-weight:500;\">Effluent Trends \u2014 All Plants</h3></div>",
+        "transparent": true
+      },
+      {
+        "id": 15,
+        "type": "timeseries",
+        "title": "BOD Trend",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 6,
+          "w": 8,
+          "x": 0,
+          "y": 11
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mg/L",
+            "decimals": 1,
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "gradientMode": "opacity",
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "mode": "none",
+                "group": "A"
+              },
+              "axisPlacement": "auto",
+              "axisLabel": ""
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-2h)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"effluent_bod\")|>aggregateWindow(every:1m,fn:mean,createEmpty:false)|>pivot(rowKey:[\"_time\"],columnKey:[\"plant_id\"],valueColumn:\"_value\")",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "type": "timeseries",
+        "title": "COD Trend",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 6,
+          "w": 8,
+          "x": 8,
+          "y": 11
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mg/L",
+            "decimals": 1,
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "gradientMode": "opacity",
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "mode": "none",
+                "group": "A"
+              },
+              "axisPlacement": "auto",
+              "axisLabel": ""
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-2h)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"effluent_cod\")|>aggregateWindow(every:1m,fn:mean,createEmpty:false)|>pivot(rowKey:[\"_time\"],columnKey:[\"plant_id\"],valueColumn:\"_value\")",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "type": "timeseries",
+        "title": "TSS Trend",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 6,
+          "w": 8,
+          "x": 16,
+          "y": 11
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mg/L",
+            "decimals": 1,
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "gradientMode": "opacity",
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "mode": "none",
+                "group": "A"
+              },
+              "axisPlacement": "auto",
+              "axisLabel": ""
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-2h)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"effluent_tss\")|>aggregateWindow(every:1m,fn:mean,createEmpty:false)|>pivot(rowKey:[\"_time\"],columnKey:[\"plant_id\"],valueColumn:\"_value\")",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "type": "text",
+        "title": "",
+        "gridPos": {
+          "h": 2,
+          "w": 24,
+          "x": 0,
+          "y": 17
+        },
+        "mode": "html",
+        "content": "<div style=\"border-left:4px solid #4fc3f7;padding-left:12px;margin:8px 0 4px;\"><h3 style=\"color:#e0e0e0;margin:0;font-weight:500;\">Process Parameters</h3></div>",
+        "transparent": true
+      },
+      {
+        "id": 19,
+        "type": "timeseries",
+        "title": "pH Trend",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 6,
+          "w": 8,
+          "x": 0,
+          "y": 19
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 1,
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "gradientMode": "opacity",
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "mode": "none",
+                "group": "A"
+              },
+              "axisPlacement": "auto",
+              "axisLabel": ""
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-2h)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"effluent_ph\")|>aggregateWindow(every:1m,fn:mean,createEmpty:false)|>pivot(rowKey:[\"_time\"],columnKey:[\"plant_id\"],valueColumn:\"_value\")",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "type": "timeseries",
+        "title": "Aeration DO",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 6,
+          "w": 8,
+          "x": 8,
+          "y": 19
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mg/L",
+            "decimals": 1,
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "gradientMode": "opacity",
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "mode": "none",
+                "group": "A"
+              },
+              "axisPlacement": "auto",
+              "axisLabel": ""
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-2h)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"aeration_do\")|>aggregateWindow(every:1m,fn:mean,createEmpty:false)|>pivot(rowKey:[\"_time\"],columnKey:[\"plant_id\"],valueColumn:\"_value\")",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "type": "timeseries",
+        "title": "Ammonia NH\u2083-N",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 6,
+          "w": 8,
+          "x": 16,
+          "y": 19
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "mg/L",
+            "decimals": 1,
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "gradientMode": "opacity",
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "mode": "none",
+                "group": "A"
+              },
+              "axisPlacement": "auto",
+              "axisLabel": ""
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-2h)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"effluent_nh3n\")|>aggregateWindow(every:1m,fn:mean,createEmpty:false)|>pivot(rowKey:[\"_time\"],columnKey:[\"plant_id\"],valueColumn:\"_value\")",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "type": "text",
+        "title": "",
+        "gridPos": {
+          "h": 2,
+          "w": 24,
+          "x": 0,
+          "y": 25
+        },
+        "mode": "html",
+        "content": "<div style=\"border-left:4px solid #4fc3f7;padding-left:12px;margin:8px 0 4px;\"><h3 style=\"color:#e0e0e0;margin:0;font-weight:500;\">Plant Efficiency</h3></div>",
+        "transparent": true
+      },
+      {
+        "id": 23,
+        "type": "gauge",
+        "title": "South Zone",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 3,
+          "x": 0,
+          "y": 27
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-red",
+                  "value": null
+                },
+                {
+                  "color": "semi-dark-orange",
+                  "value": 60
+                },
+                {
+                  "color": "semi-dark-green",
+                  "value": 80
+                }
+              ]
+            },
+            "min": 0,
+            "max": 100
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": false,
+          "showThresholdMarkers": true,
+          "orientation": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"efficiency_pct\" and r.plant_id==\"stp-south-01\")|>last()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "type": "gauge",
+        "title": "North Zone",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 3,
+          "x": 3,
+          "y": 27
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-red",
+                  "value": null
+                },
+                {
+                  "color": "semi-dark-orange",
+                  "value": 60
+                },
+                {
+                  "color": "semi-dark-green",
+                  "value": 80
+                }
+              ]
+            },
+            "min": 0,
+            "max": 100
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": false,
+          "showThresholdMarkers": true,
+          "orientation": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"efficiency_pct\" and r.plant_id==\"stp-north-01\")|>last()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "type": "gauge",
+        "title": "East Zone",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 3,
+          "x": 6,
+          "y": 27
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-red",
+                  "value": null
+                },
+                {
+                  "color": "semi-dark-orange",
+                  "value": 60
+                },
+                {
+                  "color": "semi-dark-green",
+                  "value": 80
+                }
+              ]
+            },
+            "min": 0,
+            "max": 100
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": false,
+          "showThresholdMarkers": true,
+          "orientation": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"efficiency_pct\" and r.plant_id==\"stp-east-01\")|>last()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 26,
+        "type": "gauge",
+        "title": "West Zone",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 3,
+          "x": 9,
+          "y": 27
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-red",
+                  "value": null
+                },
+                {
+                  "color": "semi-dark-orange",
+                  "value": 60
+                },
+                {
+                  "color": "semi-dark-green",
+                  "value": 80
+                }
+              ]
+            },
+            "min": 0,
+            "max": 100
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": false,
+          "showThresholdMarkers": true,
+          "orientation": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"efficiency_pct\" and r.plant_id==\"stp-west-01\")|>last()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 27,
+        "type": "gauge",
+        "title": "New City",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 3,
+          "x": 12,
+          "y": 27
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-red",
+                  "value": null
+                },
+                {
+                  "color": "semi-dark-orange",
+                  "value": 60
+                },
+                {
+                  "color": "semi-dark-green",
+                  "value": 80
+                }
+              ]
+            },
+            "min": 0,
+            "max": 100
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": false,
+          "showThresholdMarkers": true,
+          "orientation": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"efficiency_pct\" and r.plant_id==\"stp-newcity-01\")|>last()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 28,
+        "type": "text",
+        "title": "",
+        "gridPos": {
+          "h": 2,
+          "w": 24,
+          "x": 0,
+          "y": 32
+        },
+        "mode": "html",
+        "content": "<div style=\"border-left:4px solid #4fc3f7;padding-left:12px;margin:8px 0 4px;\"><h3 style=\"color:#e0e0e0;margin:0;font-weight:500;\">Compliance Score</h3></div>",
+        "transparent": true
+      },
+      {
+        "id": 29,
+        "type": "gauge",
+        "title": "South Zone Compliance",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 3,
+          "x": 0,
+          "y": 34
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-red",
+                  "value": null
+                },
+                {
+                  "color": "semi-dark-orange",
+                  "value": 70
+                },
+                {
+                  "color": "semi-dark-green",
+                  "value": 85
+                }
+              ]
+            },
+            "min": 0,
+            "max": 100
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": false,
+          "showThresholdMarkers": true,
+          "orientation": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"compliance_score\" and r.plant_id==\"stp-south-01\")|>last()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 30,
+        "type": "gauge",
+        "title": "North Zone Compliance",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 3,
+          "x": 3,
+          "y": 34
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-red",
+                  "value": null
+                },
+                {
+                  "color": "semi-dark-orange",
+                  "value": 70
+                },
+                {
+                  "color": "semi-dark-green",
+                  "value": 85
+                }
+              ]
+            },
+            "min": 0,
+            "max": 100
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": false,
+          "showThresholdMarkers": true,
+          "orientation": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"compliance_score\" and r.plant_id==\"stp-north-01\")|>last()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "type": "gauge",
+        "title": "East Zone Compliance",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 3,
+          "x": 6,
+          "y": 34
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-red",
+                  "value": null
+                },
+                {
+                  "color": "semi-dark-orange",
+                  "value": 70
+                },
+                {
+                  "color": "semi-dark-green",
+                  "value": 85
+                }
+              ]
+            },
+            "min": 0,
+            "max": 100
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": false,
+          "showThresholdMarkers": true,
+          "orientation": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"compliance_score\" and r.plant_id==\"stp-east-01\")|>last()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 32,
+        "type": "gauge",
+        "title": "West Zone Compliance",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 3,
+          "x": 9,
+          "y": 34
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-red",
+                  "value": null
+                },
+                {
+                  "color": "semi-dark-orange",
+                  "value": 70
+                },
+                {
+                  "color": "semi-dark-green",
+                  "value": 85
+                }
+              ]
+            },
+            "min": 0,
+            "max": 100
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": false,
+          "showThresholdMarkers": true,
+          "orientation": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"compliance_score\" and r.plant_id==\"stp-west-01\")|>last()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 33,
+        "type": "gauge",
+        "title": "New City Compliance",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 3,
+          "x": 12,
+          "y": 34
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-red",
+                  "value": null
+                },
+                {
+                  "color": "semi-dark-orange",
+                  "value": 70
+                },
+                {
+                  "color": "semi-dark-green",
+                  "value": 85
+                }
+              ]
+            },
+            "min": 0,
+            "max": 100
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showThresholdLabels": false,
+          "showThresholdMarkers": true,
+          "orientation": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-10m)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"compliance_score\" and r.plant_id==\"stp-newcity-01\")|>last()",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 34,
+        "type": "text",
+        "title": "",
+        "gridPos": {
+          "h": 2,
+          "w": 24,
+          "x": 0,
+          "y": 39
+        },
+        "mode": "html",
+        "content": "<div style=\"border-left:4px solid #4fc3f7;padding-left:12px;margin:8px 0 4px;\"><h3 style=\"color:#e0e0e0;margin:0;font-weight:500;\">Process & Energy</h3></div>",
+        "transparent": true
+      },
+      {
+        "id": 35,
+        "type": "timeseries",
+        "title": "Flow Rate (MLD)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 12,
+          "x": 0,
+          "y": 41
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 1,
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "gradientMode": "opacity",
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "mode": "none",
+                "group": "A"
+              },
+              "axisPlacement": "auto",
+              "axisLabel": ""
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-2h)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"flow_mld\")|>aggregateWindow(every:1m,fn:mean,createEmpty:false)|>pivot(rowKey:[\"_time\"],columnKey:[\"plant_id\"],valueColumn:\"_value\")",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 36,
+        "type": "timeseries",
+        "title": "Energy Consumption (kWh)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 12,
+          "x": 12,
+          "y": 41
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 1,
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "gradientMode": "opacity",
+              "showPoints": "never",
+              "spanNulls": true,
+              "stacking": {
+                "mode": "none",
+                "group": "A"
+              },
+              "axisPlacement": "auto",
+              "axisLabel": ""
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom",
+            "calcs": [
+              "last",
+              "max",
+              "mean"
+            ]
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-2h)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"energy_kwh\")|>aggregateWindow(every:1m,fn:mean,createEmpty:false)|>pivot(rowKey:[\"_time\"],columnKey:[\"plant_id\"],valueColumn:\"_value\")",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 37,
+        "type": "text",
+        "title": "",
+        "gridPos": {
+          "h": 2,
+          "w": 24,
+          "x": 0,
+          "y": 46
+        },
+        "mode": "html",
+        "content": "<div style=\"border-left:4px solid #4fc3f7;padding-left:12px;margin:8px 0 4px;\"><h3 style=\"color:#e0e0e0;margin:0;font-weight:500;\">Alerts & Status</h3></div>",
+        "transparent": true
+      },
+      {
+        "id": 38,
+        "type": "state-timeline",
+        "title": "Plant Status Timeline",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 12,
+          "x": 0,
+          "y": 48
+        },
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "#e53935",
+                  "value": null
+                },
+                {
+                  "color": "#fb8c00",
+                  "value": 0
+                },
+                {
+                  "color": "#43a047",
+                  "value": 80
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "alignMode": "center",
+          "mergeValues": true,
+          "rowHeight": 0.9,
+          "showLegend": true
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-2h)|>filter(fn:(r)=>r._measurement==\"stp\" and r._field==\"efficiency_pct\")|>keep(columns:[\"_time\",\"_value\",\"plant_id\",\"status\"])",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 39,
+        "type": "stat",
+        "title": "Alerts (2h)",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "afn8b91axntvkf"
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 4,
+          "x": 12,
+          "y": 48
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "none",
+            "decimals": 0,
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "semi-dark-green",
+                  "value": null
+                },
+                {
+                  "color": "semi-dark-orange",
+                  "value": 1
+                },
+                {
+                  "color": "semi-dark-red",
+                  "value": 10
+                }
+              ]
+            },
+            "mappings": [],
+            "min": 0
+          },
+          "overrides": []
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "rawQuery": true,
+            "query": "from(bucket:\"sensor_data\")|>range(start:-2h)|>filter(fn:(r)=>r._measurement==\"stp_alert\")|>group(columns:[\"plant_id\",\"severity\",\"parameter\"])|>count()|>group()|>sum()|>map(fn:(r)=>({r with _value:float(v:r._value)}))",
+            "datasource": {
+              "type": "influxdb",
+              "uid": "afn8b91axntvkf"
+            }
+          }
+        ]
+      },
+      {
+        "id": 40,
+        "type": "text",
+        "title": "",
+        "gridPos": {
+          "h": 5,
+          "w": 8,
+          "x": 16,
+          "y": 48
+        },
+        "mode": "html",
+        "content": "<div style=\"padding:8px;height:100%;display:flex;flex-direction:column;\"><h4 style=\"margin:0 0 8px;color:#f44336;font-size:14px;\">\u2699 CPCB Thresholds</h4><div style=\"font-size:12px;color:#888;flex:1;display:flex;flex-direction:column;gap:4px;\"><div><span style=\"color:#ff5252;\">\u25cf</span> BOD &gt; 30 mg/L</div><div><span style=\"color:#ff5252;\">\u25cf</span> COD &gt; 250 mg/L</div><div><span style=\"color:#ff9800;\">\u25cf</span> TSS &gt; 50 mg/L</div><div><span style=\"color:#ff9800;\">\u25cf</span> pH \u2209 [6.0, 9.0]</div><div><span style=\"color:#4caf50;\">\u25cf</span> DO &lt; 2.0 mg/L</div><div><span style=\"color:#4caf50;\">\u25cf</span> Efficiency &lt; 60%</div><hr style=\"border-color:#333;margin:4px 0;\"><div style=\"display:flex;gap:8px;font-size:11px;\"><a href=\"http://localhost:8090/report?hours=24\" target=\"_blank\" style=\"color:#4fc3f7;text-decoration:none;\">\ud83d\udccb 24h Compliance Report</a><a href=\"http://localhost:8090/export\" target=\"_blank\" style=\"color:#81c784;text-decoration:none;\">\ud83d\udce5 Export CSV</a></div></div></div>",
+        "transparent": false
+      },
+      {
+        "id": 41,
+        "type": "text",
+        "title": "",
+        "gridPos": {
+          "h": 2,
+          "w": 24,
+          "x": 0,
+          "y": 53
+        },
+        "mode": "html",
+        "content": "<div style=\"display:flex;justify-content:space-between;padding:4px 8px;border-top:1px solid #333;margin-top:4px;font-size:12px;color:#888;\"><div><span style=\"color:#4caf50;\">\u25cf</span> MQTT \u2192 Node-RED \u2192 InfluxDB \u2192 Grafana</div><div><span style=\"color:#4fc3f7;\">\u25cf</span> <a href=\"http://localhost:8090/\" target=\"_blank\" style=\"color:#4fc3f7;text-decoration:none;\">CSV Export & Compliance Report</a></div><div><span style=\"color:#4fc3f7;\">\u25cf</span> 5 STP Plants</div><div>STP Monitoring v2.0</div></div>",
+        "transparent": true
+      }
+    ],
+    "refresh": "10s",
+    "schemaVersion": 38,
+    "style": "dark",
+    "tags": [
+      "stp",
+      "iot",
+      "water-treatment",
+      "compliance"
+    ],
+    "templating": {
+      "list": []
+    },
+    "time": {
+      "from": "now-2h",
+      "to": "now"
+    },
+    "timepicker": {},
+    "timezone": "browser",
+    "title": "STP Water Quality Monitoring",
+    "description": "Real-time Sewage Treatment Plant monitoring",
+    "version": 0
+  }
+}
